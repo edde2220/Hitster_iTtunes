@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hitster Sverige - Musikquiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2740a6;--deep:#182a75;--paper:#fcfcf7;--ink:#15151a;--red:#d93a2b;--yellow:#ffc926;--muted:#c3ccf2;--amber:var(--yellow);--cyan:var(--yellow)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Archivo,"Segoe UI",sans-serif;background:var(--blue);color:var(--paper);line-height:1.45}
+.hidden{display:none!important}
+.app-container{max-width:1040px;margin:auto;padding:18px 16px 40px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+header,.header-actions,.brand,.timeline-header,.player-chip-top,.progress-row,.audio-controls-row,.volume-row,.audio-status-box,.card-top-badges{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:24px}.brand{cursor:pointer}
+.brand-title,.hero-title,.turn-player,.win-name,.reveal-year,.song-card-year{font-stretch:65%;font-weight:900;line-height:1}
+.brand-title{font-size:1.9rem}
+.icon-btn,.pill-btn,.theme-card,.btn-amber,.btn-purple,.lock-btn,.next-btn,.ext-btn{border:2px solid #ffffff55;border-radius:6px;padding:9px 14px;font-weight:700}
+.glass{background:var(--deep);border-radius:10px}
+.setup-card{max-width:720px;margin:auto;padding:30px 24px}
+.hero-title{font-size:clamp(2.6rem,8vw,4.6rem);margin-bottom:8px}.hero-desc{color:var(--muted);margin-bottom:26px}
+.form-block{margin-bottom:22px}.section-label{display:block;font-weight:800;margin:0 0 8px}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.theme-card{text-align:left}.theme-name{font-weight:900;font-size:1.05rem}.theme-count{font-size:.75rem;opacity:.75}
+.theme-card.active,.pill-btn.active-pink,.pill-btn.active-cyan{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.pill-grid-4,.pill-grid-3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pill-grid-3{grid-template-columns:repeat(3,1fr)}
+.names-grid,.players-bar,.standings-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.name-input{width:100%;padding:10px 12px;border-radius:6px;border:0;background:var(--paper);color:var(--ink)}
+.btn-gradient{background:var(--red);color:#fff;font-weight:900;border-radius:6px}
+.start-btn{width:100%;padding:16px;font-size:1.2rem}
+.game-screen{display:flex;flex-direction:column;gap:16px}
+.player-chip,.standing-item{padding:10px 12px;border-radius:8px;background:var(--deep)}
+.player-chip.active{background:var(--paper);color:var(--ink)}.player-chip-name{font-weight:900}
+.progress-track,.audio-bar-bg{flex:1;height:8px;background:#8886;border-radius:4px;overflow:hidden}
+.progress-fill,.audio-bar-fill{height:100%;background:var(--red)}
+.stage-panel{display:flex;flex-wrap:wrap;gap:24px;padding:20px}
+.stage-info{flex:1;min-width:240px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.turn-player{font-size:2.8rem}
+.card-perspective{width:100%;max-width:300px;height:360px;margin:auto;perspective:1000px}
+.card-inner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .6s}.card-inner.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);color:var(--ink);border-radius:8px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+.card-top-badges,.audio-box{width:100%}.card-pill{font-weight:800;font-size:.8rem}
+.vinyl-disc{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--red) 0 31%,transparent 32%),repeating-radial-gradient(circle,#111 0 3px,#2a2a2a 4px)}
+.vinyl-hole{width:34px;height:8px;border-radius:4px;background:var(--paper)}
+.spinning{animation:spinVinyl 1.8s linear infinite}@keyframes spinVinyl{to{transform:rotate(360deg)}}
+.eq-bars{display:none}.play-btn{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;flex:none}
+.audio-progress-wrap{flex:1}.audio-bar-bg{cursor:pointer}.audio-time-row{display:flex;justify-content:space-between;font-size:.75rem}
+.volume-slider{flex:1;accent-color:var(--red)}
+.card-back{transform:rotateY(180deg)}.status-badge{background:#176b3a;color:#fff;padding:4px 12px;border-radius:4px;font-weight:900}.status-badge.wrong{background:var(--red)}
+.reveal-art{width:150px;height:150px}.reveal-year{font-size:3.6rem}.reveal-title{font-weight:900}
+.audio-status-box{justify-content:flex-start;font-size:.85rem;color:var(--muted)}.audio-status-box.error{color:var(--yellow)}
+.spinner{width:16px;height:16px;flex:none;border:2px solid #fff4;border-top-color:#fff;border-radius:50%;animation:spinVinyl .8s linear infinite}
+.instruction strong{color:var(--yellow)!important}
+.actions-footer,.bonus-row,.turn-choice-row,.win-btns{display:flex;flex-wrap:wrap;gap:8px}
+.lock-btn{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.timeline-panel{padding:16px}.timeline-title{font-weight:900}
+.timeline-scroll{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:30px 4px 14px}
+.slot-btn{flex:none;width:52px;height:120px;border:2px dashed #ffffff80;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slot-btn:hover:not(:disabled){background:var(--yellow);color:var(--ink)}.slot-plus{font-size:1.6rem}.slot-label{font-size:.7rem}
+.song-card{flex:none;width:150px;min-height:165px;padding:10px 8px;background:var(--paper);color:var(--ink);border-block:10px solid var(--red);border-radius:4px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;transition:transform .5s,opacity .4s}
+.song-card-year{font-size:2.5rem}.song-card-title{font-weight:800;font-size:.8rem;overflow-wrap:anywhere}.song-card-artist,.song-card-theme{font-size:.7rem}
+.song-card.pending{transform:translateY(-22px);border-color:var(--yellow)}.song-card.locking-in{transform:none}.song-card.busting{transform:translateY(30px) rotate(-8deg);opacity:0}
+.pending-badge{font-size:.7rem;font-weight:900}
+.win-card{padding:30px 20px;text-align:center}.win-name{font-size:4rem}.standings-list{margin:12px 0 20px}.win-btns{justify-content:center}
+.modal-backdrop{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:60}
+.modal-box{width:100%;max-width:420px;padding:22px}.modal-reveal{margin:14px 0;text-align:center}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;bottom:20px;left:16px;right:16px;margin:auto;max-width:420px;background:var(--ink);padding:12px;border-radius:6px;text-align:center;z-index:80}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:90}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--blue:#000;--deep:#121212;--paper:#fff;--muted:#b3b3b3;--yellow:#1ed760;--red:#1ed760;--amber:#1ed760}
+body{font-family:Figtree,"Segoe UI",sans-serif}
+.brand-title,.hero-title,.turn-player,.win-name,.reveal-year,.song-card-year{font-stretch:normal;font-weight:800;letter-spacing:-.03em}
+.hero-title{font-size:clamp(2.2rem,7vw,3.6rem)}
+.icon-btn,.pill-btn,.btn-amber,.btn-purple,.lock-btn,.next-btn,.ext-btn{border:0;background:#2a2a2a;border-radius:99px}
+.btn-gradient,.lock-btn,.pill-btn.active-pink,.pill-btn.active-cyan{background:#1ed760;color:#000;border-radius:99px}
+.name-input{background:#2a2a2a;color:#fff}
+.theme-card{border:3px solid transparent;border-radius:8px;min-height:84px;padding:12px;background:#8d67ab;color:#fff}
+.theme-card:nth-child(2){background:#1e6fb8}.theme-card:nth-child(3){background:#d84a7e}.theme-card:nth-child(4){background:#ba3b2a}.theme-card:nth-child(5){background:#477d95}.theme-card:nth-child(6){background:#8c6a1f}.theme-card:nth-child(7){background:#3d6b4f}.theme-card:nth-child(8){background:#a0522d}.theme-card:nth-child(9){background:#5f4bb6}
+.theme-card.active{border-color:#fff;color:#fff;background-image:linear-gradient(#0003,#0003)}
+.player-chip,.standing-item{background:#181818}.player-chip.active{background:#2a2a2a;color:#fff}
+.card-face{background:#181818;color:#fff}
+.vinyl-disc{border-radius:8px;background:#282828;box-shadow:0 8px 24px #000}.vinyl-hole{width:60px;height:60px;border-radius:50%;background:#1ed760}.spinning{animation:none}
+.spinning .vinyl-hole{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.25)}}
+.play-btn{background:#1ed760;color:#000;width:56px;height:56px}
+.song-card{background:#181818;color:#fff;border:2px solid transparent;border-radius:8px;text-align:left}
+.song-card img{width:100%;aspect-ratio:1;border-radius:4px}.song-card-year{font-size:1.6rem}.song-card-artist,.song-card-theme{color:#b3b3b3}
+.song-card.pending{border-color:#1ed760}
+.status-badge{color:#000;background:#1ed760}.status-badge.wrong{background:#f15e6c}
+.toast{background:#fff;color:#000}
+
+body::before,body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s;will-change:transform}
+body::before{background:radial-gradient(circle at 25% 30%,hsl(var(--h,140) 80% 45%/.55),transparent 40%),radial-gradient(circle at 80% 75%,hsl(calc(var(--h,140) + 80) 80% 50%/.45),transparent 40%)}
+body::after{background:radial-gradient(circle at 78% 22%,hsl(calc(var(--h,140) + 180) 80% 55%/.4),transparent 35%),radial-gradient(circle at 20% 82%,hsl(calc(var(--h,140) + 260) 80% 55%/.4),transparent 35%)}
+body.playing::before{opacity:1;animation:beat 1.1s ease-in-out infinite alternate}
+body.playing::after{opacity:.8;animation:drift 4.3s ease-in-out infinite alternate}
+@keyframes beat{from{transform:scale(1)}to{transform:scale(1.14)}}
+@keyframes drift{from{transform:translate(-6%,3%) scale(.95)}to{transform:translate(6%,-4%) scale(1.15)}}
+
+body.playing::before,body.playing::after{animation:none;opacity:calc(.25 + var(--b,0)*.75);transition:none}
+body.playing::before{transform:scale(calc(1 + var(--b,0)*.12))}
+body.playing::after{transform:scale(calc(1.1 - var(--b,0)*.08))}
+body.playing .vinyl-hole{animation:none;transform:scale(calc(1 + var(--b,0)*.35))}
+@media(prefers-reduced-motion:reduce){body.playing::before,body.playing::after{transform:none;opacity:.5}}
+</style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Dold HTML5 Audio-spelare -->
+    <audio id="song-audio" preload="none"></audio>
+
+    <div class="app-container">
+
+        <!-- Header -->
+        <header>
+            <div class="brand" onclick="returnToMenu()">
+                <div>
+                    <div class="brand-title">Hitster Sverige</div>
+                    
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="mute-btn" class="icon-btn" onclick="toggleSfxMute()" >Effekter på</button>
+                <button id="menu-btn" class="icon-btn hidden" onclick="returnToMenu()">Meny</button>
+            </div>
+        </header>
+
+        <!-- ==================== 1. STARTSKÄRM ==================== -->
+        <main id="setup-screen" class="setup-wrapper">
+            <div class="glass setup-card text-center">
+                <h1 class="hero-title">När kom låten?</h1>
+                <p class="hero-desc">
+                    Välj ett tema, tryck på Play för att lyssna på ett 30-sekunders klipp av låten direkt i spelet och placera den på rätt plats i tidslinjen.
+                </p>
+
+                <!-- Temaval -->
+                <div class="form-block">
+                    <span class="section-label">Välj tema</span>
+                    <div class="theme-grid" id="theme-grid"></div>
+                </div>
+
+                <!-- Antal spelare -->
+                <div class="form-block">
+                    <span class="section-label">Antal spelare</span>
+                    <div class="pill-grid-4" id="player-count-grid">
+                        <button type="button" class="pill-btn" data-count="1" onclick="setPlayerCount(1)">1</button>
+                        <button type="button" class="pill-btn active-pink" data-count="2" onclick="setPlayerCount(2)">2</button>
+                        <button type="button" class="pill-btn" data-count="3" onclick="setPlayerCount(3)">3</button>
+                        <button type="button" class="pill-btn" data-count="4" onclick="setPlayerCount(4)">4</button>
+                    </div>
+                </div>
+
+                <!-- Spelarnamn -->
+                <div class="form-block">
+                    <span class="section-label">Spelarnamn</span>
+                    <div class="names-grid" id="names-grid"></div>
+                </div>
+
+                <!-- Mål -->
+                <div class="form-block">
+                    <span class="section-label">Antal kort för att vinna</span>
+                    <div class="pill-grid-3" id="goal-grid">
+                        <button type="button" class="pill-btn" data-goal="5" onclick="setGoal(5)">5 kort (Snabb)</button>
+                        <button type="button" class="pill-btn active-cyan" data-goal="7" onclick="setGoal(7)">7 kort (Standard)</button>
+                        <button type="button" class="pill-btn" data-goal="10" onclick="setGoal(10)">10 kort (Proffs)</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-gradient start-btn" onclick="startGame()">
+                    Starta spelet 
+                </button>
+            </div>
+        </main>
+
+        <!-- ==================== 2. SPELSKÄRM ==================== -->
+        <main id="game-screen" class="game-screen hidden">
+
+            <!-- Spelarbar -->
+            <div class="players-bar" id="players-bar"></div>
+
+            <!-- Scen: Mystiskt kort + Kontroller -->
+            <section class="glass stage-panel">
+
+                <!-- 3D Flip-kort -->
+                <div class="card-perspective">
+                    <div class="card-inner" id="card-inner">
+
+                        <!-- Framsida -->
+                        <div class="card-face card-front">
+                            <div class="card-top-badges">
+                                <span class="card-pill" id="card-theme-pill">Blandat</span>
+                                <span class="card-pill">? ? ? ?</span>
+                            </div>
+
+                            <div class="vinyl-wrap">
+                                <div class="vinyl-disc" id="vinyl-disc">
+                                    <div class="vinyl-hole"></div>
+                                </div>
+                            </div>
+
+                            <div class="eq-bars" id="eq-bars">
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                            </div>
+
+                            <!-- HTML5 Audio UI -->
+                            <div class="audio-box">
+                                <div class="audio-controls-row">
+                                    <button type="button" class="play-btn" id="play-pause-btn" onclick="toggleAudioPlay()" disabled>▶</button>
+                                    <div class="audio-progress-wrap">
+                                        <div class="audio-bar-bg" id="audio-bar-bg" onclick="seekAudio(event)">
+                                            <div class="audio-bar-fill" id="audio-bar-fill"></div>
+                                        </div>
+                                        <div class="audio-time-row">
+                                            <span id="audio-cur-time">0:00</span>
+                                            <span id="audio-dur-time">0:30</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="volume-row">
+                                    <span></span>
+                                    <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="0.85" oninput="setVolume(this.value)">
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Baksida -->
+                        <div class="card-face card-back" id="card-back-face">
+                            <span class="status-badge" id="reveal-badge">RÄTT!</span>
+                            <img id="reveal-art" class="reveal-art" src="" alt="Skivomslag" onerror="this.style.visibility='hidden'">
+                            <div>
+                                <div class="reveal-year" id="reveal-year">1999</div>
+                                <div class="reveal-title" id="reveal-title">Låttitel</div>
+                                <div class="reveal-artist" id="reveal-artist">Artist</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Höger info & knappar -->
+                <div class="stage-info">
+                    <div>
+                        <div class="turn-eyebrow">Det är tur för</div>
+                        <div class="turn-player" id="active-player-name">Spelare 1</div>
+                        <p class="instruction" id="instruction-text">
+                            Tryck på Play och lyssna på låten! Klicka sedan på ett <strong style="color:#22d3ee">+</strong> på tidslinjen nedan.
+                        </p>
+                    </div>
+
+                    <!-- Laddningsstatus / Felmeddelande -->
+                    <div class="audio-status-box" id="audio-status-box">
+                        <div class="spinner" id="audio-spinner"></div>
+                        <span id="audio-status-text">Hämtar ljudklipp från iTunes...</span>
+                    </div>
+
+                    <!-- Bonus, Byt låt, Nästa tur -->
+                    <div class="actions-footer">
+                        <div class="bonus-row">
+                            <button type="button" class="btn-amber" id="bonus-btn" onclick="openBonusModal()">★ Gissa Artist & Låt (+1 Token)</button>
+                            <button type="button" class="btn-purple" id="swap-btn" onclick="useSwapToken()">Byt låt (1 Token)</button>
+                        </div>
+                        <div class="turn-choice-row">
+                            <button type="button" class="lock-btn hidden" id="lock-in-btn" onclick="lockInPendingCards()">Lås in (+0 kort)</button>
+                            <button type="button" class="btn-gradient next-btn hidden" id="next-turn-btn" onclick="nextTurn()">Nästa tur</button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Interaktiv Tidslinje -->
+            <section class="glass timeline-panel">
+                <div class="timeline-header">
+                    <div class="timeline-title"><span id="timeline-owner">Tidslinje</span></div>
+                    <div class="timeline-badge" id="timeline-progress">1 / 7 kort</div>
+                </div>
+                <div class="timeline-scroll" id="timeline-container"></div>
+            </section>
+
+        </main>
+
+        <!-- ==================== 3. VINSTSKÄRM ==================== -->
+        <main id="win-screen" class="win-wrapper hidden">
+            <div class="glass win-card">
+                <div class="win-trophy"></div>
+                <div class="turn-eyebrow" style="color:var(--amber)">Vi har en mästare!</div>
+                <div class="win-name" id="winner-name">Spelare 1</div>
+                <p id="winner-subtitle" style="color:#cbd5e1; margin-bottom:18px;">Samlade ihop en fantastisk musiktidslinje!</p>
+
+                <div class="section-label">Slutställning</div>
+                <div class="standings-list" id="standings-list"></div>
+
+                <div class="section-label">Vinnarens tidslinje</div>
+                <div class="timeline-scroll" id="winner-timeline"></div>
+
+                <div class="win-btns">
+                    <button type="button" class="btn-gradient next-btn" style="padding:14px 30px; font-size:1.05rem;" onclick="restartGame()">Spela igen</button>
+                    <button type="button" class="icon-btn" style="padding:14px 24px; font-size:1rem;" onclick="returnToMenu()">Huvudmeny</button>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Bonus Modal -->
+    <div id="bonus-modal" class="modal-backdrop hidden">
+        <div class="glass modal-box">
+            <h3 style="font-size:1.25rem; font-weight:900; color:var(--amber); margin-bottom:6px;">★ Gissa Artist & Låt</h3>
+            <p style="font-size:0.84rem; color:#cbd5e1;">
+                Säg artisten eller låttiteln högt! Om dina medspelare godkänner svaret får du <strong>+1 Hitster-token</strong>.
+            </p>
+            <div class="modal-reveal" id="bonus-reveal-box">
+                <span style="color:var(--muted); font-size:0.85rem; font-style:italic;">Klicka nedan för att visa facit (årtalet förblir dolt).</span>
+            </div>
+            <button type="button" class="icon-btn" style="width:100%; margin-bottom:8px;" id="bonus-show-btn" onclick="revealBonus()">Visa Artist & Låttitel</button>
+            <div class="modal-grid hidden" id="bonus-judge-grid">
+                <button type="button" class="ext-btn" style="justify-content:center; background:rgba(16,185,129,0.22); border-color:rgba(16,185,129,0.5); color:#6ee7b7;" onclick="resolveBonus(true)">✓ Rätt (+1 Token)</button>
+                <button type="button" class="ext-btn" style="justify-content:center; background:rgba(239,68,68,0.22); border-color:rgba(239,68,68,0.5); color:#fca5a5;" onclick="resolveBonus(false)">✗ Fel</button>
+            </div>
+            <button type="button" style="width:100%; padding:8px; color:var(--muted); font-size:0.82rem; font-weight:700;" onclick="closeBonusModal()">Stäng</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        /* =========================================================
+           1. TEMAN & SLUMPADE SÖKORD (INGEN FAST LÅTLISTA)
+           ========================================================= */
+        const T=(id,name,desc,q,o={})=>({id,name,desc,queries:q.split(','),...o});
+        const ALL_THEMES=[
+          T('blandat','Blandat','Lite av allt','pop,rock,soul,disco,hip hop,dance,love,night,summer,heart,baby,dream,svensk pop'),
+          T('svenskt','Svenskt','Svenska artister','svensk pop,svenska hits,svensk rock,melodifestivalen,sommar,kärlek,natt,hjärta,stockholm,göteborg',{swe:true}),
+          T('pop','Pop','Även på svenska','pop,dance pop,synthpop,pop hits,love,tonight',{genre:/pop/i}),
+          T('rock','Rock','Från 60-tal till nu','classic rock,hard rock,alternative rock,punk rock,grunge,indie rock',{genre:/rock|metal|punk|altern/i}),
+          T('80','80-tal','1980–1989','80s hits,80s pop,80s rock,new wave,1985',{from:1980,to:1989}),
+          T('90','90-tal','1990–1999','90s hits,eurodance,90s pop,90s rock,1995',{from:1990,to:1999}),
+          T('00','2000-tal','2000–2009','2000s hits,2000s pop,2000s rock,2005',{from:2000,to:2009}),
+          T('hiphop','Hiphop','Rap och hiphop','hip hop,rap,old school hip hop,svensk hip hop',{genre:/hip.?hop|rap/i}),
+          T('dansband','Dansband','Till dansgolvet','dansband,dansbandsfavoriter,logdans',{swe:true})
+        ];
+        const usedTrackIds=new Set(), usedArtists=new Set(), mbCache={};
+        let randomSongPool=[], poolTheme='', ready=null, chain=Promise.resolve();
+        const JUNK=/karaoke|tribute|made famous|originally performed|instrumental|lullaby|8.bit|re-?record|workout|cover version/i;
+        const norm=t=>t.toLowerCase().replace(/\(.*?\)|\[.*?\]| - .*| feat\..*/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+        const pick=a=>a[Math.floor(Math.random()*a.length)];
+        const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+        /* =========================================================
+           2. WEB AUDIO API LJUDEFFEKTER
+           ========================================================= */
+        let audioCtx = null;
+        let sfxMuted = false;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleSfxMute() {
+            sfxMuted = !sfxMuted;
+            document.getElementById('mute-btn').textContent = sfxMuted ? 'Effekter av' : 'Effekter på';
+            showToast(sfxMuted ? 'Ljudeffekter avstängda' : 'Ljudeffekter påslagna');
+        }
+
+        function playTone(freq, dur, type = 'triangle', vol = 0.14) {
+            if (sfxMuted) return;
+            try {
+                ensureAudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function playCorrectChime() {
+            playTone(523.25, 0.18, 'triangle', 0.15);
+            setTimeout(() => playTone(659.25, 0.18, 'triangle', 0.15), 110);
+            setTimeout(() => playTone(783.99, 0.35, 'triangle', 0.18), 220);
+        }
+
+        function playWrongChime() {
+            playTone(250, 0.25, 'sawtooth', 0.1);
+            setTimeout(() => playTone(190, 0.38, 'sawtooth', 0.1), 150);
+        }
+
+        function playWinFanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const delays = [0, 140, 280, 420, 620, 760];
+            notes.forEach((n, i) => {
+                setTimeout(() => playTone(n, i === notes.length - 1 ? 0.6 : 0.18, 'triangle', 0.18), delays[i]);
+            });
+        }
+
+        /* =========================================================
+           3. ITUNES SEARCH API (JSONP - HELT RANDOM LÅTAR)
+           ========================================================= */
+        let jsonpCounter=0, itunesDown=false;
+        function itunes(term,extra=''){
+          return new Promise(res=>{
+            const cb='__it'+(jsonpCounter++), el=document.createElement('script');
+            const done=(r,fail)=>{clearTimeout(t);el.remove();window[cb]=()=>{};itunesDown=!!fail;res(r)};
+            const t=setTimeout(()=>done([],true),7000);
+            window[cb]=d=>done(d.results||[]);
+            el.onerror=()=>done([],true);
+            el.src=`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=SE&limit=50${extra}&callback=${cb}`;
+            document.body.appendChild(el);
+          });
+        }
+        let mbLast=0;
+        async function mb(path){
+          if(path in mbCache) return mbCache[path];
+          await new Promise(r=>setTimeout(r,Math.max(0,mbLast+1100-Date.now())));
+          mbLast=Date.now();
+          try{const r=await fetch('https://musicbrainz.org/ws/2/'+path+'&fmt=json',{signal:AbortSignal.timeout(5000)});
+            return r.ok?(mbCache[path]=await r.json()):null}catch(e){return null}
+        }
+        async function fillPool(theme){
+          const terms=shuffle([...theme.queries]).slice(0,3);
+          for(const q of terms){
+            let res=await itunes(q,'&offset='+Math.floor(Math.random()*80));
+            if(!res.length) res=await itunes(q);
+            if(itunesDown) return;
+            randomSongPool.push(...shuffle(res.filter(r=>r.previewUrl&&r.releaseDate&&!usedTrackIds.has(r.trackId)
+              &&!JUNK.test(r.trackName+' '+r.artistName+' '+r.collectionName)
+              &&(!theme.genre||theme.genre.test(r.primaryGenreName)))).slice(0,6));
+          }
+          shuffle(randomSongPool);
+        }
+        async function findSong(theme){
+          if(poolTheme!==theme.id){randomSongPool=[];poolTheme=theme.id}
+          const start=Date.now();
+          for(let i=0;i<30;i++){
+            if(!randomSongPool.length) await fillPool(theme);
+            if(!randomSongPool.length&&itunesDown) return null;
+            const hurry=i>=5||Date.now()-start>8000;
+            const r=randomSongPool.pop();
+            if(!r) continue;
+            const artist=norm(r.artistName), title=norm(r.trackName);
+            if(usedTrackIds.has(r.trackId)||usedTrackIds.has(artist+title)||(i<20&&usedArtists.has(artist))) continue;
+            const q=x=>encodeURIComponent('"'+x.replace(/"/g,'')+'"');
+            if(theme.from&&parseInt(r.releaseDate)<theme.from) continue;
+            if(theme.swe){
+              const d=await mb('artist?limit=1&query=artist:'+q(r.artistName));
+              if(d?d.artists[0]?.country!=='SE':!/[åäö]/i.test(r.trackName)) continue;
+            }
+            const clean=r.trackName.replace(/\s*[(\[][^)\]]*(remaster|version|edit|mix)[^)\]]*[)\]]| - .*(remaster|version|edit|mix).*/gi,'');
+            const same=hurry?[]:(await itunes(r.artistName+' '+clean)).filter(x=>x.releaseDate&&norm(x.artistName)===artist&&norm(x.trackName)===title);
+            const rec=hurry?null:await mb('recording?limit=50&query=recording:'+q(clean)+'%20AND%20artist:'+q(r.artistName));
+            const dates=[r.releaseDate,...same.map(x=>x.releaseDate),...(rec?.recordings||[]).filter(x=>norm(x.title)===title).map(x=>x['first-release-date'])];
+            const year=Math.min(...dates.map(d=>parseInt(d)).filter(y=>y>=1950));
+            if(!isFinite(year)||(theme.from&&(year<theme.from||year>theme.to))) continue;
+            usedTrackIds.add(r.trackId);usedTrackIds.add(artist+title);usedArtists.add(artist);
+            return {trackId:r.trackId,artist:r.artistName,title:clean,year,previewUrl:r.previewUrl,
+              artwork:(r.artworkUrl100||'').replace('100x100','300x300'),themeLabel:r.primaryGenreName||theme.name};
+          }
+          return null;
+        }
+        // Hämtar en låt i förväg så att nästa tur går snabbt
+        function songError(){return itunesDown?'Når inte iTunes. Öppna filen i Chrome, Edge eller Safari, eller vänta en minut.':'Hittade ingen låt. Försök igen eller byt tema.'}
+        function getRandomSongFromItunes(theme){
+          const queue=()=>chain=chain.then(()=>findSong(theme)).catch(e=>{console.error(e);return null});
+          const p=ready&&ready.id===theme.id?ready.p:queue();
+          ready={id:theme.id,p:queue()};
+          return p;
+        }
+
+        /* =========================================================
+           4. HTML5 AUDIO-HANTERING
+           ========================================================= */
+        const audioEl = document.getElementById('song-audio');
+        let currentArtwork = '';
+        let previewLoaded = false;
+
+        audioEl.volume = 0.85;
+        // Bakgrunden pulserar när en låt spelas, med ny färg för varje låt
+        audioEl.addEventListener('play', () => document.body.classList.add('playing'));
+        ['pause','ended','emptied'].forEach(e => audioEl.addEventListener(e, () => document.body.classList.remove('playing')));
+        audioEl.addEventListener('loadstart', () => document.body.style.setProperty('--h', Math.floor(Math.random()*360)));
+
+        audioEl.addEventListener('play', () => {
+            document.getElementById('play-pause-btn').textContent = '⏸';
+            document.getElementById('vinyl-disc').classList.add('spinning');
+            document.getElementById('eq-bars').classList.add('playing');
+        });
+
+        audioEl.addEventListener('pause', () => {
+            document.getElementById('play-pause-btn').textContent = '▶';
+            document.getElementById('vinyl-disc').classList.remove('spinning');
+            document.getElementById('eq-bars').classList.remove('playing');
+        });
+
+        audioEl.addEventListener('ended', () => {
+            document.getElementById('play-pause-btn').textContent = '▶';
+            document.getElementById('vinyl-disc').classList.remove('spinning');
+            document.getElementById('eq-bars').classList.remove('playing');
+        });
+
+        audioEl.addEventListener('timeupdate', () => {
+            if (!audioEl.duration || isNaN(audioEl.duration)) return;
+            const pct = (audioEl.currentTime / audioEl.duration) * 100;
+            document.getElementById('audio-bar-fill').style.width = `${pct}%`;
+            document.getElementById('audio-cur-time').textContent = formatSec(audioEl.currentTime);
+            document.getElementById('audio-dur-time').textContent = formatSec(audioEl.duration);
+        });
+
+        // Analyserar basen i klippet separat, så att själva uppspelningen inte påverkas
+        let beat=[], beatUrl='', level=0;
+        async function analyse(url){
+          beat=[]; beatUrl=url;
+          try{
+            const buf=await (await fetch(url)).arrayBuffer();
+            ensureAudioCtx();
+            const audio=await new Promise((ok,no)=>audioCtx.decodeAudioData(buf,ok,no));
+            const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+            const off=new Off(1,audio.length,audio.sampleRate);
+            const src=off.createBufferSource(), low=off.createBiquadFilter();
+            src.buffer=audio; low.type='lowpass'; low.frequency.value=150;
+            src.connect(low); low.connect(off.destination); src.start();
+            const d=(await off.startRendering()).getChannelData(0), n=Math.floor(audio.sampleRate/50), out=[];
+            for(let i=0;i<d.length;i+=n){let sum=0;const end=Math.min(i+n,d.length);for(let j=i;j<end;j++)sum+=d[j]*d[j];out.push(Math.sqrt(sum/(end-i)))}
+            // Varje slag mäts mot sekunden runt omkring, så att även tysta partier syns
+            if(url===beatUrl) beat=out.map((v,i)=>{const w=out.slice(Math.max(0,i-50),i+50),mn=Math.min(...w),mx=Math.max(...w);return mx-mn>.005?Math.pow((v-mn)/(mx-mn),2):0});
+          }catch(e){console.warn('Ingen ljudanalys',e)}
+        }
+        function animateBeat(){
+          if(audioEl.paused) return;
+          const target=beat[Math.floor(audioEl.currentTime*50)]||0;
+          level=target>level?level+(target-level)*.6:level*.9;
+          document.body.style.setProperty('--b',level.toFixed(3));
+          requestAnimationFrame(animateBeat);
+        }
+        audioEl.addEventListener('loadstart',()=>{level=0;document.body.style.setProperty('--b',0);if(audioEl.src)analyse(audioEl.src)});
+        audioEl.addEventListener('play',()=>requestAnimationFrame(animateBeat));
+
+        function formatSec(s) {
+            const m = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        function setVolume(val) {
+            audioEl.volume = parseFloat(val);
+        }
+
+        function seekAudio(e) {
+            if (!audioEl.duration || isNaN(audioEl.duration)) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            audioEl.currentTime = ratio * audioEl.duration;
+        }
+
+        function stopSongAudio() {
+            audioEl.pause();
+            audioEl.currentTime = 0;
+            document.getElementById('audio-bar-fill').style.width = '0%';
+            document.getElementById('audio-cur-time').textContent = '0:00';
+            document.getElementById('play-pause-btn').textContent = '▶';
+            document.getElementById('vinyl-disc').classList.remove('spinning');
+            document.getElementById('eq-bars').classList.remove('playing');
+        }
+
+        function toggleAudioPlay() {
+            if (!previewLoaded) return;
+            ensureAudioCtx();
+            if (audioEl.paused) {
+                audioEl.play().catch(() => {
+                    showToast('Kunde inte starta ljudet – prova igen.');
+                });
+            } else {
+                audioEl.pause();
+            }
+        }
+
+        /* =========================================================
+           5. SPELSTATE & LOGIK
+           ========================================================= */
+        let selectedThemeId = 'blandat';
+        let playerCount = 2;
+        let goalCards = 7;
+
+        let players = [];
+        let currentPlayerIdx = 0;
+        let deck = [];
+        let currentSong = null;
+        let pendingSongs = [];
+        let isLockingOrBusting = false;
+        let hasGuessed = false;
+        let bonusUsed = false;
+        let activeLoadToken = 0;
+
+        function initSetup() {
+            renderThemes();
+            renderNameInputs();
+        }
+
+        function renderThemes() {
+            const grid = document.getElementById('theme-grid');
+            grid.innerHTML = '';
+            ALL_THEMES.forEach(t => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `theme-card ${selectedThemeId === t.id ? 'active' : ''}`;
+                btn.onclick = () => {
+                    selectedThemeId = t.id;
+                    randomSongPool = [];
+                    renderThemes();
+                };
+                btn.innerHTML = `
+                    <div class="theme-name">${t.name}</div>
+                    <div class="theme-count">${t.desc || 'Random iTunes'}</div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function setPlayerCount(n) {
+            playerCount = n;
+            document.querySelectorAll('#player-count-grid .pill-btn').forEach(b => {
+                b.classList.toggle('active-pink', parseInt(b.dataset.count) === n);
+            });
+            renderNameInputs();
+        }
+
+        function setGoal(g) {
+            goalCards = g;
+            document.querySelectorAll('#goal-grid .pill-btn').forEach(b => {
+                b.classList.toggle('active-cyan', parseInt(b.dataset.goal) === g);
+            });
+        }
+
+        function renderNameInputs() {
+            const grid = document.getElementById('names-grid');
+            const oldValues = {};
+            grid.querySelectorAll('input').forEach(inp => oldValues[inp.id] = inp.value);
+            grid.innerHTML = '';
+            for (let i = 1; i <= playerCount; i++) {
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.id = `pname-${i}`;
+                inp.className = 'name-input';
+                inp.placeholder = `Spelare ${i}`;
+                inp.value = oldValues[inp.id] || `Spelare ${i}`;
+                grid.appendChild(inp);
+            }
+        }
+        function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+        function getSelectedTheme(){return ALL_THEMES.find(t=>t.id===selectedThemeId)}
+
+        async function startGame() {
+            ensureAudioCtx();
+            const theme = getSelectedTheme();
+            stopSongAudio();
+            showToast('Hämtar låtar, det tar några sekunder…');
+            usedArtists.clear();
+            randomSongPool = [];
+            players = [];
+
+            const startBtn = document.querySelector('.start-btn');
+            const origText = startBtn.textContent;
+            startBtn.disabled = true;
+            startBtn.textContent = 'HÄMTAR SLUMPMÄSSIGA LÅTAR...';
+
+            for (let i = 1; i <= playerCount; i++) {
+                const inp = document.getElementById(`pname-${i}`);
+                const name = inp && inp.value.trim() ? inp.value.trim() : `Spelare ${i}`;
+                const startCard = await getRandomSongFromItunes(theme);
+                if (!startCard) {
+                    showToast(songError());
+                    startBtn.disabled = false;
+                    startBtn.textContent = origText;
+                    return;
+                }
+                players.push({
+                    name,
+                    timeline: [startCard],
+                    tokens: 1
+                });
+            }
+
+            startBtn.disabled = false;
+            startBtn.textContent = origText;
+
+            currentPlayerIdx = 0;
+            pendingSongs = [];
+            isLockingOrBusting = false;
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('win-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('menu-btn').classList.remove('hidden');
+
+            drawTurn();
+        }
+
+        function restartGame() {
+            stopConfetti();
+            startGame();
+        }
+
+        function returnToMenu() {
+            stopSongAudio();
+            stopConfetti();
+            activeLoadToken++;
+            pendingSongs = [];
+            isLockingOrBusting = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('win-screen').classList.add('hidden');
+            document.getElementById('menu-btn').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        async function drawTurn() {
+            stopSongAudio();
+            hasGuessed = false;
+            bonusUsed = false;
+            previewLoaded = false;
+            currentArtwork = '';
+            currentSong = null;
+            const myLoadToken = ++activeLoadToken;
+            const theme = getSelectedTheme();
+
+            // Återställ kort
+            document.getElementById('card-inner').classList.remove('flipped');
+            document.getElementById('card-back-face').classList.remove('wrong');
+            document.getElementById('card-theme-pill').textContent = theme.name;
+            document.getElementById('play-pause-btn').disabled = true;
+
+            const artEl = document.getElementById('reveal-art');
+            artEl.style.visibility = 'hidden';
+            artEl.src = '';
+
+            // Statusbox: Laddar
+            const statusBox = document.getElementById('audio-status-box');
+            statusBox.classList.remove('error');
+            document.getElementById('audio-spinner').classList.remove('hidden');
+            document.getElementById('audio-status-text').textContent = 'Slumpar fram ny låt från iTunes...';
+
+            // Knappar & spelare
+            const p = players[currentPlayerIdx];
+            document.getElementById('active-player-name').textContent = p.name;
+            document.getElementById('timeline-owner').textContent = `${p.name}s tidslinje`;
+            updateTimelineProgressBadge();
+            document.getElementById('instruction-text').innerHTML = pendingSongs.length > 0
+                ? `Du har <strong style="color:#fde68a">${pendingSongs.length} olåst${pendingSongs.length > 1 ? 'a' : ''} kort</strong> i omgången! Placera nästa låt rätt för att fortsätta.`
+                : `Tryck på Play och lyssna på låten! Klicka sedan på ett <strong style="color:#22d3ee">+</strong> på tidslinjen nedan.`;
+
+            document.getElementById('bonus-btn').disabled = true;
+            document.getElementById('swap-btn').disabled = true;
+            document.getElementById('next-turn-btn').classList.add('hidden');
+            document.getElementById('lock-in-btn').classList.add('hidden');
+
+            renderPlayersBar();
+            renderTimeline();
+
+            // Hämta helt slumpmässig låt direkt från iTunes Search API
+            const song = await getRandomSongFromItunes(theme);
+            if (myLoadToken !== activeLoadToken) return;
+
+            document.getElementById('audio-spinner').classList.add('hidden');
+            if (song && song.previewUrl) {
+                currentSong = song;
+                document.getElementById('card-theme-pill').textContent = song.themeLabel || theme.name;
+                audioEl.src = song.previewUrl;
+                currentArtwork = song.artwork || '';
+                previewLoaded = true;
+                document.getElementById('play-pause-btn').disabled = false;
+                document.getElementById('bonus-btn').disabled = false;
+                document.getElementById('swap-btn').disabled = p.tokens < 1;
+                document.getElementById('audio-status-text').textContent = 'Ljudklipp redo! Tryck på Play (▶) på kortet för att lyssna.';
+            } else {
+                statusBox.classList.add('error');
+                const nb = document.getElementById('next-turn-btn');
+                nb.textContent = 'Försök hämta igen'; nb.onclick = drawTurn; nb.classList.remove('hidden');
+                if (pendingSongs.length) document.getElementById('lock-in-btn').classList.remove('hidden');
+                document.getElementById('audio-status-text').textContent = songError();
+                document.getElementById('swap-btn').disabled = p.tokens < 1;
+            }
+        }
+
+        function updateTimelineProgressBadge() {
+            const p = players[currentPlayerIdx];
+            const badge = document.getElementById('timeline-progress');
+            if (pendingSongs.length > 0) {
+                badge.innerHTML = `${p.timeline.length} / ${goalCards} låsta <span class="pending-chip">+${pendingSongs.length} på gång</span>`;
+            } else {
+                badge.textContent = `${p.timeline.length} / ${goalCards} kort`;
+            }
+        }
+
+        function getCombinedTimeline() {
+            const p = players[currentPlayerIdx];
+            const locked = p.timeline.map(song => ({ song, isPending: false }));
+            const pending = pendingSongs.map(song => ({ song, isPending: true }));
+            return [...locked, ...pending].sort((a, b) => a.song.year - b.song.year);
+        }
+
+        function renderPlayersBar() {
+            const bar = document.getElementById('players-bar');
+            bar.innerHTML = '';
+            players.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = `player-chip ${idx === currentPlayerIdx ? 'active' : ''}`;
+                const pct = Math.min(100, (p.timeline.length / goalCards) * 100);
+                const pendingText = (idx === currentPlayerIdx && pendingSongs.length > 0)
+                    ? ` <span class="pending-chip">(+${pendingSongs.length} på gång)</span>`
+                    : '';
+                div.innerHTML = `
+                    <div class="player-chip-top">
+                        <span class="player-chip-name">${esc(p.name)}</span>
+                        <span class="token-badge">★ ${p.tokens}</span>
+                    </div>
+                    <div class="progress-row">
+                        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                        <span class="progress-text">${p.timeline.length}/${goalCards}${pendingText}</span>
+                    </div>
+                `;
+                bar.appendChild(div);
+            });
+        }
+
+        function renderTimeline(highlightSong = null, animMode = '') {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+            const combined = getCombinedTimeline();
+
+            const makeSlot = (idx, label) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'slot-btn';
+                b.disabled = hasGuessed || isLockingOrBusting;
+                b.onclick = () => placeCardAt(idx);
+                b.innerHTML = `<span class="slot-plus">+</span><span class="slot-label">${label}</span>`;
+                return b;
+            };
+
+            container.appendChild(makeSlot(0, 'Före'));
+
+            combined.forEach((entry, i) => {
+                const s = entry.song;
+                const card = document.createElement('div');
+                const isNew = highlightSong && highlightSong.title === s.title && highlightSong.year === s.year;
+                const classes = ['song-card'];
+                if (entry.isPending) {
+                    classes.push('pending');
+                    if (animMode === 'lock') classes.push('locking-in');
+                    if (animMode === 'bust') classes.push('busting');
+                } else if (isNew) {
+                    classes.push('highlight');
+                }
+                card.className = classes.join(' ');
+                card.innerHTML = `
+                    <div>
+                        ${entry.isPending ? '<div class="pending-badge">OSÄKRAT</div>' : ''}
+                        <div class="song-card-theme">${s.themeLabel || ''}</div>
+                    </div>
+                    ${s.artwork ? `<img src="${s.artwork}" alt="">` : ''}
+                    <div class="song-card-year">${s.year}</div>
+                    <div>
+                        <div class="song-card-title">${esc(s.title)}</div>
+                        <div class="song-card-artist">${esc(s.artist)}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+                container.appendChild(makeSlot(i + 1, i === combined.length - 1 ? 'Efter' : 'Mellan'));
+            });
+        }
+
+        function placeCardAt(index) {
+            if (hasGuessed || isLockingOrBusting) return;
+            hasGuessed = true;
+
+            const p = players[currentPlayerIdx];
+            const combined = getCombinedTimeline();
+            const year = currentSong.year;
+
+            const prevYear = index > 0 ? combined[index - 1].song.year : -Infinity;
+            const nextYear = index < combined.length ? combined[index].song.year : Infinity;
+            const isCorrect = year >= prevYear && year <= nextYear;
+
+            // Uppdatera baksida
+            document.getElementById('reveal-year').textContent = currentSong.year;
+            document.getElementById('reveal-title').textContent = currentSong.title;
+            document.getElementById('reveal-artist').textContent = currentSong.artist;
+
+            const artEl = document.getElementById('reveal-art');
+            if (currentArtwork) {
+                artEl.src = currentArtwork;
+                artEl.style.visibility = 'visible';
+            } else {
+                artEl.style.visibility = 'hidden';
+            }
+
+            const badge = document.getElementById('reveal-badge');
+            const backFace = document.getElementById('card-back-face');
+            const lockBtn = document.getElementById('lock-in-btn');
+            const nextBtn = document.getElementById('next-turn-btn');
+
+            if (isCorrect) {
+                badge.textContent = 'RÄTT PLACERAT! ';
+                badge.classList.remove('wrong');
+                backFace.classList.remove('wrong');
+                pendingSongs.push(currentSong);
+                playCorrectChime();
+
+                document.getElementById('instruction-text').innerHTML = `<strong style="color:#6ee7b7">Rätt!</strong> Kortet svävar nu som <strong>osäkrat</strong> ovanför tidslinjen. Fortsätt eller lås in!`;
+
+                lockBtn.textContent = `Lås in (+${pendingSongs.length} kort)`;
+                lockBtn.classList.remove('hidden');
+
+                nextBtn.textContent = 'Fortsätt (Nästa kort)';
+                nextBtn.classList.remove('hidden');
+                nextBtn.onclick = continueTurn;
+
+                renderTimeline(currentSong);
+            } else {
+                const lostCount = pendingSongs.length;
+                badge.textContent = lostCount > 0 ? `BUST! -${lostCount} KORT ` : 'FEL PLACERAT ';
+                badge.classList.add('wrong');
+                backFace.classList.add('wrong');
+                playWrongChime();
+
+                lockBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = 'Nästa spelare';
+                nextBtn.onclick = nextTurn;
+
+                if (lostCount > 0) {
+                    document.getElementById('instruction-text').innerHTML = `<strong style="color:#fca5a5">FEL!</strong> Du förlorade <strong>${lostCount} olåst${lostCount > 1 ? 'a' : ''} kort</strong> från den här omgången!`;
+                    showToast(`FEL! Du förlorade ${lostCount} olåst${lostCount > 1 ? 'a' : ''} kort!`);
+                    isLockingOrBusting = true;
+                    renderTimeline(null, 'bust');
+                    setTimeout(() => {
+                        pendingSongs = [];
+                        isLockingOrBusting = false;
+                        updateTimelineProgressBadge();
+                        renderPlayersBar();
+                        renderTimeline();
+                    }, 550);
+                } else {
+                    document.getElementById('instruction-text').innerHTML = `<strong style="color:#fca5a5">Tyvärr fel!</strong> Kortet kastas och turen går vidare.`;
+                    renderTimeline();
+                }
+            }
+
+            document.getElementById('card-inner').classList.add('flipped');
+            document.getElementById('bonus-btn').disabled = true;
+            document.getElementById('swap-btn').disabled = true;
+            updateTimelineProgressBadge();
+            renderPlayersBar();
+        }
+
+        function continueTurn() {
+            if (isLockingOrBusting) return;
+            drawTurn();
+        }
+
+        function lockInPendingCards() {
+            if (isLockingOrBusting || pendingSongs.length === 0) return;
+            isLockingOrBusting = true;
+
+            const p = players[currentPlayerIdx];
+            const bankedCount = pendingSongs.length;
+            document.getElementById('lock-in-btn').disabled = true;
+            document.getElementById('next-turn-btn').disabled = true;
+
+            // Animera korten ner i tidslinjen
+            renderTimeline(null, 'lock');
+            playCorrectChime();
+            showToast(`Låste in +${bankedCount} kort i tidslinjen! `);
+
+            setTimeout(() => {
+                if (document.getElementById('game-screen').classList.contains('hidden')) { isLockingOrBusting = false; return; }
+                p.timeline = [...p.timeline, ...pendingSongs].sort((a, b) => a.year - b.year);
+                pendingSongs = [];
+                isLockingOrBusting = false;
+                document.getElementById('lock-in-btn').disabled = false;
+                document.getElementById('next-turn-btn').disabled = false;
+
+                updateTimelineProgressBadge();
+                renderPlayersBar();
+                renderTimeline();
+
+                if (p.timeline.length >= goalCards) {
+                    showWinScreen(p);
+                } else {
+                    nextTurn();
+                }
+            }, 600);
+        }
+
+        function nextTurn() {
+            if (isLockingOrBusting) return;
+            pendingSongs = [];
+            currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+            drawTurn();
+        }
+
+        function useSwapToken() {
+            const p = players[currentPlayerIdx];
+            if (hasGuessed || p.tokens < 1) return;
+            p.tokens -= 1;
+            showToast('Låten byttes ut! (-1 Token)');
+            drawTurn();
+        }
+
+        /* =========================================================
+           6. BONUS-GISSNING & EXTERNA LÄNKAR
+           ========================================================= */
+        function openBonusModal() {
+            if (hasGuessed || bonusUsed) return;
+            document.getElementById('bonus-reveal-box').innerHTML = `<span style="color:var(--muted); font-size:0.85rem; font-style:italic;">Klicka nedan för att visa facit (årtalet förblir dolt).</span>`;
+            document.getElementById('bonus-show-btn').classList.remove('hidden');
+            document.getElementById('bonus-judge-grid').classList.add('hidden');
+            document.getElementById('bonus-modal').classList.remove('hidden');
+        }
+
+        function revealBonus() {
+            document.getElementById('bonus-reveal-box').innerHTML = `
+                <div style="font-size:1.05rem; font-weight:800; color:#fff;">${currentSong.title}</div>
+                <div style="font-size:0.88rem; color:var(--amber); font-weight:700; margin-top:2px;">${currentSong.artist}</div>
+            `;
+            document.getElementById('bonus-show-btn').classList.add('hidden');
+            document.getElementById('bonus-judge-grid').classList.remove('hidden');
+        }
+
+        function resolveBonus(ok) {
+            bonusUsed = true;
+            if (ok) {
+                players[currentPlayerIdx].tokens += 1;
+                playCorrectChime();
+                showToast('Rätt gissat! +1 Hitster-token ⭐');
+                renderPlayersBar();
+                document.getElementById('swap-btn').disabled = false;
+            } else {
+                showToast('Ingen token denna gång!');
+            }
+            document.getElementById('bonus-btn').disabled = true;
+            closeBonusModal();
+        }
+
+        function closeBonusModal() {
+            document.getElementById('bonus-modal').classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        /* =========================================================
+           7. VINSTSKÄRM & KONFETTI
+           ========================================================= */
+        function showWinScreen(winner) {
+            stopSongAudio();
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('win-screen').classList.remove('hidden');
+            document.getElementById('winner-name').textContent = winner.name;
+            document.getElementById('winner-subtitle').textContent = `Först till ${goalCards} rätt placerade låtar!`;
+
+            const standings = document.getElementById('standings-list');
+            standings.innerHTML = '';
+            const sorted = [...players].sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens);
+            sorted.forEach((p, idx) => {
+                const d = document.createElement('div');
+                d.className = 'standing-item';
+                d.innerHTML = `
+                    <div style="font-weight:800; font-size:0.95rem;">${idx + 1}. ${esc(p.name)}</div>
+                    <div style="font-size:0.8rem; color:var(--cyan); margin-top:2px;">${p.timeline.length} kort • ★ ${p.tokens} tokens</div>
+                `;
+                standings.appendChild(d);
+            });
+
+            const wt = document.getElementById('winner-timeline');
+            wt.innerHTML = '';
+            winner.timeline.forEach(s => {
+                const c = document.createElement('div');
+                c.className = 'song-card highlight';
+                c.innerHTML = `
+                    <div class="song-card-theme">${s.themeLabel || ''}</div>
+                    ${s.artwork ? `<img src="${s.artwork}" alt="">` : ''}
+                    <div class="song-card-year">${s.year}</div>
+                    <div>
+                        <div class="song-card-title">${esc(s.title)}</div>
+                        <div class="song-card-artist">${esc(s.artist)}</div>
+                    </div>
+                `;
+                wt.appendChild(c);
+            });
+
+            playWinFanfare();
+            startConfetti();
+        }
+
+        let confettiRaf = null;
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#ec4899', '#22d3ee', '#8b5cf6', '#fbbf24', '#10b981'];
+            const pieces = Array.from({ length: 130 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: Math.random() * 8 + 5,
+                h: Math.random() * 10 + 6,
+                vy: Math.random() * 3 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.w, p.h);
+                    p.y += p.vy;
+                    p.x += Math.sin(p.y * 0.025) * 1.4;
+                    if (p.y > canvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+                confettiRaf = requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        function stopConfetti() {
+            if (confettiRaf) cancelAnimationFrame(confettiRaf);
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.onload = initSetup;
+    </script>
+</body>
+</html>
